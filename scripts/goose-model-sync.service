@@ -1,0 +1,14 @@
+[Unit]
+Description=Sync goose models from FreeLLMAPI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/media/s/PROJELER/goose-main/scripts/setup-providers.sh sync
+Environment=FREELLM_API_BASE=http://localhost:8080/v1
+Environment=GOOSE_CONFIG_DIR=%h/.config/goose
+
+# Logging
+StandardOutput=journal
+StandardError=journal

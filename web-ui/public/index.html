@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>goose — web arayüzü</title>
+<link rel="stylesheet" href="/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e6ad2'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='18' font-weight='600' fill='white' text-anchor='middle'%3Eg%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 1.5 3 5.6v8.8L10 18.5l7-4.1V5.6L10 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="10" cy="10" r="2.4" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">goose</span>
+        <span class="brand-sub">web</span>
+      </div>
+      <button class="icon-btn" id="btn-new" title="Yeni sohbet (Ctrl+K)">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 3.2v9.6M3.2 8h9.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="session-scroll" id="session-list">
+      <div class="list-empty">Sohbetler yükleniyor…</div>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="foot-btn" id="btn-settings">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.7M8 12.7v1.7M1.6 8h1.7M12.7 8h1.7M3.5 3.5l1.2 1.2M11.3 11.3l1.2 1.2M12.5 3.5l-1.2 1.2M4.7 11.3l-1.2 1.2" stroke-linecap="round"/></svg>
+        <span>Ayarlar</span>
+      </button>
+      <div class="status" id="conn-status"><span class="dot"></span><span id="conn-text">bağlanıyor…</span></div>
+      <div class="version" id="version"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn only-mobile" id="btn-menu" title="Sohbetler">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke-linecap="round"/></svg>
+        </button>
+        <div class="chat-title" id="chat-title">Yeni sohbet</div>
+        <div class="chat-sub" id="chat-sub"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="chip" id="chip-mode" title="Onay modu"><span class="chip-dot"></span><span id="chip-mode-text">auto</span></button>
+        <button class="chip" id="chip-effort" title="Düşünme yoğunluğu (test-time compute)"><span id="chip-effort-text">düşünme: off</span></button>
+        <button class="chip" id="chip-model" title="Model"><span id="chip-model-text">model</span></button>
+        <button class="chip" id="chip-lang" title="Dil / Language"><span data-lang-value>TR</span></button>
+        <button class="chip ghost" id="chip-cwd" title="Çalışma dizini"></button>
+        <button class="icon-btn" id="btn-session-menu" title="Sohbet işlemleri">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><circle cx="3.2" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.8" cy="8" r="1.2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="transcript" id="transcript" aria-live="polite"></section>
+
+    <div class="composer-wrap">
+      <div class="composer" id="composer">
+        <div class="attachments hidden" id="attachments"></div>
+        <textarea id="input" rows="1" placeholder="goose'a bir şey yazın — Enter gönderir, Shift+Enter yeni satır, / komutlar"></textarea>
+        <div class="command-pop hidden" id="command-pop"></div>
+        <div class="command-pop hidden" id="agent-pop"></div>
+        <div class="composer-row">
+          <div class="composer-left">
+            <button class="icon-btn add-btn" id="btn-attach" title="Dosya veya klasör ekle">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 3.2v9.6M3.2 8h9.6" stroke-linecap="round"/></svg>
+            </button>
+            <div class="usage" id="usage"></div>
+            <button class="link-btn hidden" id="btn-compact" title="Bağlamı şimdi özetle">bağlamı özetle</button>
+          </div>
+          <div class="composer-right">
+            <button class="btn danger hidden" id="btn-stop">Durdur</button>
+            <button class="btn primary" id="btn-send" title="Gönder (Enter)">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 13V3.5M3.6 7.9 8 3.5l4.4 4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Gönder</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="composer-hint" id="composer-hint"></div>
+    </div>
+  </main>
+
+  <div class="settings hidden" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-panel">
+      <header class="settings-head">
+        <div>
+          <h1 id="settings-title">Ayarlar</h1>
+          <p class="muted">goose web arayüzü, model davranışı, uzantılar ve izinler</p>
+        </div>
+        <button class="icon-btn" id="btn-close-settings" title="Kapat (Esc)">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m4 4 8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="settings-layout">
+        <nav class="settings-tabs" id="settings-tabs"></nav>
+        <div class="settings-body" id="settings-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu hidden" id="session-menu"></div>
+  <div class="menu model-menu hidden" id="model-menu"></div>
+
+  <div class="picker hidden" id="model-add">
+    <div class="picker-panel">
+      <header class="picker-head">
+        <div class="picker-title" id="model-add-title">Model ekle</div>
+        <button class="icon-btn" id="btn-close-model-add" title="Kapat">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m4 4 8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="picker-path">
+        <span class="picker-hint" id="model-add-provider" style="flex:1"></span>
+        <button class="btn small" id="btn-refresh-models">Yenile</button>
+        <button class="btn small" id="btn-scan-local">Lokal tara</button>
+      </div>
+      <div class="picker-list" id="model-add-list"></div>
+      <div class="picker-foot" style="align-items:flex-start;flex-direction:column;gap:10px">
+        <div style="width:100%">
+          <div class="subhead" style="margin:0 0 6px">Elle model ekle</div>
+          <div class="grid-2" style="gap:8px">
+            <input type="text" id="manual-model-id" placeholder="model kimliği (ör. gpt-4o-mini)" />
+            <input type="text" id="manual-model-ctx" placeholder="bağlam (token, ör. 131072)" />
+          </div>
+          <div class="card-actions" style="margin-top:8px">
+            <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-subtle)">
+              <input type="checkbox" id="manual-model-vision" /> görsel
+            </label>
+            <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-subtle)">
+              <input type="checkbox" id="manual-model-reasoning" /> reasoning
+            </label>
+            <button class="btn small primary" id="btn-manual-add">Ekle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="picker hidden" id="picker">
+    <div class="picker-panel">
+      <header class="picker-head">
+        <div class="picker-title">Bağlama dosya veya klasör ekle</div>
+        <button class="icon-btn" id="btn-close-picker" title="Kapat">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m4 4 8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="picker-path">
+        <button class="btn small subtle" id="btn-up">↑ üst dizin</button>
+        <input type="text" id="picker-path-input" spellcheck="false" />
+        <button class="btn small" id="btn-go">Git</button>
+      </div>
+      <div class="picker-list" id="picker-list"></div>
+      <footer class="picker-foot">
+        <div class="picker-hint" id="picker-hint">Dosyaları seçin; birden fazla seçim yapabilirsiniz.</div>
+        <div class="card-actions">
+          <button class="btn small" id="btn-pick-dir">Bu klasörü ekle</button>
+          <button class="btn small primary" id="btn-pick-add" disabled>Seçilenleri ekle</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts"></div>
+</div>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
