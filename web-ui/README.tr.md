@@ -275,3 +275,39 @@ pwsh -NoProfile -Command "Get-Content start.ps1 -Raw | New-Object System.Managem
 
 Ön yüz dosyaları sade ES2020'dir — paketleyici ya da derleme adımı yoktur. Arayüze yeni bir Türkçe
 metin eklediğinizde İngilizce karşılığını `public/i18n.js` içindeki `EN` sözlüğüne yazın.
+
+---
+
+## 12. Sistem nasıl çalışır: bellek, bağlam ve yetenekler
+
+### Otomatik bağlam özetleme
+
+| Ayar | Değer |
+|---|---|
+| Tetikleme | Kullanılan token, modelin bağlam penceresinin **%80**'ini geçince (`DEFAULT_COMPACTION_THRESHOLD = 0.8`) |
+| Mutlak tavan | **225.000 token** (`DEFAULT_AUTO_COMPACT_TOKEN_LIMIT`); eşik = min(%80, 225.000 / pencere). Örn. 1M pencerede %22,5 |
+| Parametreler | `GOOSE_AUTO_COMPACT_THRESHOLD`, `GOOSE_AUTO_COMPACT_TOKEN_LIMIT` (eşik ≤ 0 veya ≥ 1 → otomatik özetleme kapalı) |
+| Web arayüzü | Ayarlar → kaydırıcı **%50–%95**, 5'er adım; sağ altta bağlam sayacı |
+| Elle | “bağlamı özetle” düğmesi veya `/compact` |
+
+Eşik aşıldığında goose konuşmayı özetler ve aynı turda devam eder. Kod: `crates/goose/src/context_mgmt/mod.rs`.
+
+### MEMORY.md (kalıcı hafıza)
+
+- **Otomatik değildir.** Yalnızca Ayarlar → **Bellek** sekmesindeki “hafızayı birleştir” düğmesiyle yazılır (`POST /api/memory/consolidate`).
+- Açık oturumun dökümü alınır (en fazla 60.000 karakter), geçici bir oturumda modele verilir.
+- Kurallar: yalnızca tekrar kullanılabilir bilgi; tekrarlar silinir, çelişkiler güncellenir; **en fazla 80 satır**; başlıklar `## Proje`, `## Komutlar`, `## Kararlar`, `## Tuzaklar`, `## Tercihler`; başka dosyaya dokunulmaz.
+- Dosya çalışma dizinine yazılır ve `CONTEXT_FILE_NAMES` listesine eklenir; sonraki oturumlar otomatik okur. Bellek sekmesinden elle de düzenlenebilir.
+
+### Yetenekler
+
+- Dosya okuma, yazma ve düzenleme; dizin gezme
+- Terminal komutları (bash / PowerShell), canlı çıktı
+- PDF okuma, Word ve Excel okuma/yazma
+- Grafik ve diyagram çizimi (çubuk, çizgi, harita, radar, sankey, treemap, donut, chord)
+- Bilgisayar kontrolü (uygulama/klavye otomasyonu)
+- 8 hazır MCP eklentisi: Filesystem, Memory, Git, Fetch (web sayfası getirme), SQLite, Sequential Thinking, Time, GitHub
+- Cron ile zamanlanmış iş akışları (recipe; `goose schedule`)
+- Alt ajanlara görev devretme (Summon), yapılacaklar listesi, geçmiş sohbet araması
+
+> **Not:** Yerleşik bir **web arama** aracı yoktur. Web sayfası getirmek için Fetch MCP eklentisini etkinleştirin; arama için ayrı bir arama MCP sunucusu eklemek gerekir.

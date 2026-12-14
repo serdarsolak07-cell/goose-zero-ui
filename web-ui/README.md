@@ -277,3 +277,39 @@ pwsh -NoProfile -Command "Get-Content start.ps1 -Raw | New-Object System.Managem
 
 Front-end files are plain ES2020 — no bundler, no build step. Add a Turkish string to the UI and the
 English translation goes into the `EN` map in `public/i18n.js`.
+
+---
+
+## 12. How it works: memory, context and capabilities
+
+### Automatic context compaction
+
+| Setting | Value |
+|---|---|
+| Trigger | When used tokens exceed **80%** of the model's context window (`DEFAULT_COMPACTION_THRESHOLD = 0.8`) |
+| Hard cap | **225,000 tokens** (`DEFAULT_AUTO_COMPACT_TOKEN_LIMIT`); threshold = min(80%, 225,000 / window). E.g. 22.5% on a 1M window |
+| Parameters | `GOOSE_AUTO_COMPACT_THRESHOLD`, `GOOSE_AUTO_COMPACT_TOKEN_LIMIT` (threshold ≤ 0 or ≥ 1 → auto-compaction off) |
+| Web UI | Settings → slider **50–95%**, steps of 5; context meter bottom right |
+| Manual | “compact context” button or `/compact` |
+
+Once the threshold is crossed, goose summarizes the conversation and continues in the same turn. Code: `crates/goose/src/context_mgmt/mod.rs`.
+
+### MEMORY.md (persistent memory)
+
+- **Not automatic.** It is written only by the “consolidate memory” button in Settings → **Memory** (`POST /api/memory/consolidate`).
+- The open session's transcript (up to 60,000 characters) is handed to the model in a temporary session.
+- Rules: reusable facts only; duplicates removed, contradictions updated; **max 80 lines**; headings `## Proje`, `## Komutlar`, `## Kararlar`, `## Tuzaklar`, `## Tercihler`; no other file is touched.
+- The file is written to the working directory and added to `CONTEXT_FILE_NAMES`, so later sessions read it automatically. It can also be edited by hand in the Memory tab.
+
+### Capabilities
+
+- Read, write and edit files; browse directories
+- Terminal commands (bash / PowerShell) with live output
+- Read PDFs, read/write Word and Excel
+- Charts and diagrams (bar, line, map, radar, sankey, treemap, donut, chord)
+- Computer control (app/keyboard automation)
+- 8 built-in MCP plugins: Filesystem, Memory, Git, Fetch (web page fetching), SQLite, Sequential Thinking, Time, GitHub
+- Cron-scheduled workflows (recipes; `goose schedule`)
+- Sub-agent delegation (Summon), todo list, past-chat search
+
+> **Note:** There is **no built-in web search** tool. Enable the Fetch MCP plugin to fetch web pages; search needs a separate search MCP server.
