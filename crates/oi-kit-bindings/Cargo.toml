@@ -33,7 +33,7 @@ uniffi = [
 ]
 
 [dependencies]
-uniffi = { version = "0.32", features = ["cli"], optional = true }
+uniffi = { version = "0.33", features = ["cli"], optional = true }
 thiserror = { version = "2", optional = true }
 oi-kit-providers = { version = "0.1.0-alpha.17", path = "../oi-kit-providers", features = ["rustls-tls"], optional = true }
 oi-kit-context-management = { version = "0.1.0-alpha.17", path = "../oi-kit-context-management", optional = true }
